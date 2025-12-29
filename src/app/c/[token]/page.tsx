@@ -1,6 +1,6 @@
 import Link from "next/link";
 import CalendarShell from "./CalendarShell";
-
+import { supabaseServer } from "@/lib/supabase-server";
 
 type CalendarResp = {
   calendar: { id: string; title: string; recipient_name: string | null; theme_key: string };
@@ -8,12 +8,39 @@ type CalendarResp = {
 };
 
 async function getCalendar(token: string): Promise<CalendarResp> {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_APP_BASE_URL}/api/calendar?token=${encodeURIComponent(token)}`, {
-    cache: "no-store",
+  const sb = supabaseServer();
+
+  // 1) token으로 progress 조회 (calendar_id + opened_tiles)
+  const { data: prog, error: pErr } = await sb
+    .from("progress")
+    .select("calendar_id, opened_tiles")
+    .eq("token", token)
+    .single();
+
+  if (pErr || !prog) {
+    // token이 없거나 잘못된 경우
+    throw new Error("invalid token");
+  }
+
+  // 2) calendar 정보 조회
+  const { data: cal, error: cErr } = await sb
+    .from("calendars")
+    .select("id, title, recipient_name, theme_key")
+    .eq("id", prog.calendar_id)
+    .single();
+
+  if (cErr || !cal) {
+    throw new Error("calendar not found");
+  }
+
+  // 3) tiles: 1~15 생성 + opened 여부 반영
+  const openedSet = new Set<number>((prog.opened_tiles ?? []) as number[]);
+  const tiles = Array.from({ length: 15 }, (_, i) => {
+    const idx = i + 1;
+    return { idx, opened: openedSet.has(idx) };
   });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data?.error ?? `HTTP ${res.status}`);
-  return data;
+
+  return { calendar: cal, tiles };
 }
 
 function pastelBg(idx: number) {
@@ -30,13 +57,15 @@ export default async function Page({
   const data = await getCalendar(token);
 
   return (
-    <CalendarShell token = {token}>
+    <CalendarShell token={token}>
       <main className="min-h-screen px-4 py-6 bg-gradient-to-b from-pink-50 via-white to-blue-50">
         <header className="mb-5">
           <div className="text-s opacity-100 mb-0.0">
             {data.calendar.recipient_name ? `For. 사랑하는 종민오빠` : "For you"}
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight">{data.calendar.title ? `HAPPY BIRTHDAY CALENDAR` : "Advent Calendar" }</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            {data.calendar.title ? `HAPPY BIRTHDAY CALENDAR` : "Advent Calendar"}
+          </h1>
           <p className="text-sm opacity-70 mt-5">🎁원하는 상자를 눌러봐🎁</p>
         </header>
 
@@ -68,23 +97,19 @@ export default async function Page({
                   </div>
                 )}
 
-                {/* locked 아이콘 느낌 */}
                 {!opened && (
                   <div className="absolute bottom-2 right-2 text-xl opacity-70" aria-hidden>
                     🔒
                   </div>
                 )}
 
-                {/* 스티커 느낌 포인트 */}
                 <div className="absolute -bottom-2 -left-2 w-10 h-10 rounded-full bg-white/70 blur-[0.2px]" />
               </Link>
             );
           })}
         </section>
 
-        <footer className="mt-6 text-s opacity-80">
-          Tip: 이미 연 칸도 다시 눌러서 선물을 확인할 수 있어!
-        </footer>
+        <footer className="mt-6 text-s opacity-80">Tip: 이미 연 칸도 다시 눌러서 선물을 확인할 수 있어!</footer>
       </main>
     </CalendarShell>
   );

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
+
 export default function IntroGate({
   token,
   children,
@@ -14,7 +15,7 @@ export default function IntroGate({
       "12월29일은",
       "바로",
       "우리 예쁜 민이의 생일이야!",
-      "소소하지만 선물 꾸러미들을 준비해봤어",
+      "소소하지만 선물 꾸러미들을 준비해봤어😆",
       "그럼 이제 선물들 열어보러 가볼까~?",
     ],
     []
@@ -34,7 +35,7 @@ export default function IntroGate({
   const [step, setStep] = useState(0);
 
   const timerRef = useRef<number | null>(null);
-  const textRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLDivElement>(null); 
 
   // 🔁 모든 문장에서 애니메이션 시작 (첫 문장 포함)
   useEffect(() => {
@@ -69,6 +70,7 @@ export default function IntroGate({
 
   if (!showIntro) return <>{children}</>;
 
+  
   return (
     <main className="min-h-screen flex items-center justify-center relative overflow-hidden bg-gradient-to-b from-pink-50 via-white to-blue-50 px-6">
       {/* 종이 질감 */}
@@ -108,7 +110,7 @@ export default function IntroGate({
         }
 
         .paper-texture {
-          opacity: 0.22;
+          opacity: 200.0;
           background-image:
             radial-gradient(circle at 20% 30%, rgba(0, 0, 0, 0.06) 0.5px, transparent 0.6px),
             repeating-linear-gradient(
