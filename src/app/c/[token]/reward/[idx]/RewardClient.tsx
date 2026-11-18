@@ -69,7 +69,7 @@ export default function RewardClient({ token, idx }: { token: string; idx: strin
         <div className="text-sm opacity-70">
           No. {invalidIdx ? "--" : String(idxNum).padStart(2, "0")}
         </div>
-        <h1 className="text-2xl font-semibold tracking-tight">🎉 내 뭉뭉 생일 축하해!</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">🎉 생일 축하해!</h1>
       </header>
 
       {invalidIdx ? (

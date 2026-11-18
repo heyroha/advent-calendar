@@ -1,42 +1,26 @@
 // src/app/c/[token]/page.tsx
 import Link from "next/link";
 import CalendarShell from "./CalendarShell";
-import { supabaseServer } from "@/lib/supabase-server";
+import { TILE_COUNT, getCalendar, getProgress, type Calendar } from "@/lib/calendar-data";
 
 type CalendarResp = {
-  calendar: { id: string; title: string; recipient_name: string | null; theme_key: string };
+  calendar: Calendar;
   tiles: { idx: number; opened: boolean }[];
 };
 
-async function getCalendar(token: string): Promise<CalendarResp> {
-  const sb = supabaseServer();
-
+async function loadCalendar(token: string): Promise<CalendarResp> {
   // token으로 progress 조회
-  const { data: prog, error: pErr } = await sb
-    .from("progress")
-    .select("calendar_id, opened_tiles")
-    .eq("token", token)
-    .single();
-
-  if (pErr || !prog) throw new Error("invalid token");
+  const prog = await getProgress(token);
+  if (!prog) throw new Error("invalid token");
 
   // calendar 정보 조회
-  const { data: cal, error: cErr } = await sb
-    .from("calendars")
-    .select("id, title, recipient_name, theme_key")
-    .eq("id", prog.calendar_id)
-    .single();
-
-  if (cErr || !cal) throw new Error("calendar not found");
+  const calendar = await getCalendar(token, prog.calendar_id);
+  if (!calendar) throw new Error("calendar not found");
 
   // tiles: 1~15 생성 + opened 반영
-  const openedSet = new Set<number>((prog.opened_tiles ?? []) as number[]);
-  const tiles = Array.from({ length: 15 }, (_, i) => {
-    const idx = i + 1;
-    return { idx, opened: openedSet.has(idx) };
-  });
-
-  return { calendar: cal, tiles };
+  const openedSet = new Set(prog.opened_tiles);
+  const tiles = Array.from({ length: TILE_COUNT }, (_, i) => ({ idx: i + 1, opened: openedSet.has(i + 1) }));
+  return { calendar, tiles };
 }
 
 function pastelBg(idx: number) {
@@ -46,18 +30,18 @@ function pastelBg(idx: number) {
 
 export default async function Page({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const data = await getCalendar(token);
+  const data = await loadCalendar(token);
 
   return (
-    <CalendarShell token={token}>
+    <CalendarShell token={token} recipientName={data.calendar.recipient_name}>
       <main className="min-h-screen px-4 py-6 bg-gradient-to-b from-pink-50 via-white to-blue-50">
         {/* ✅ 모바일에서 폭을 안정적으로 잡아주는 래퍼 */}
         <div className="mx-auto w-full max-w-[420px]">
           <header className="mb-5">
             <div className="text-sm opacity-90">
-              {data.calendar.recipient_name ? `For. 사랑하는 종민오빠` : "For you"}
+              {data.calendar.recipient_name ? `For. ${data.calendar.recipient_name}` : "For you"}
             </div>
-            <h1 className="text-2xl font-semibold tracking-tight">HAPPY BIRTHDAY CALENDAR</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">{data.calendar.title || "HAPPY BIRTHDAY CALENDAR"}</h1>
             <p className="text-sm opacity-70 mt-4">🎁원하는 상자를 눌러봐🎁</p>
           </header>
 

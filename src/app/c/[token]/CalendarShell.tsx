@@ -5,9 +5,11 @@ import IntroGate from "./IntroGate";
 
 export default function CalendarShell({
   token,
+  recipientName,
   children,
 }: {
   token: string;
+  recipientName: string | null;
   children: React.ReactNode;
 }) {
   // IntroGate를 강제로 다시 마운트하기 위한 nonce
@@ -24,7 +26,7 @@ export default function CalendarShell({
   };
 
   return (
-    <IntroGate key={introNonce} token={token}>
+    <IntroGate key={introNonce} token={token} recipientName={recipientName}>
       {/* 캘린더 본문 */}
       {children}
 

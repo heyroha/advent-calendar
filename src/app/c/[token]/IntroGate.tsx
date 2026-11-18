@@ -5,20 +5,23 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 export default function IntroGate({
   token,
+  recipientName,
   children,
 }: {
   token: string;
+  recipientName: string | null;
   children: React.ReactNode;
 }) {
+  // 받는 사람 이름은 DB(calendars.recipient_name)에서 가져온다
   const lines = useMemo(
     () => [
-      "12월29일은",
+      "오늘은",
       "바로..",
-      "우리 예쁜 민이의 생일이야!",
+      recipientName ? `우리 ${recipientName}의 생일이야!` : "너의 생일이야!",
       "소소하지만 선물 꾸러미들을 준비해봤어><",
       "그럼 이제 선물들을 열어보러 가보실까요~?",
     ],
-    []
+    [recipientName]
   );
 
   const storageKey = `intro_seen_${token}`;
