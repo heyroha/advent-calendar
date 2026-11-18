@@ -1,9 +1,9 @@
 /**
- * 🎁 선물 꾸러미 설정 파일
+ * 선물 꾸러미 설정 파일
  *
  * 여기만 고치면 DB 없이도 캘린더가 완성돼요.
  *   - 접속 주소: /c/{token}  (받는 사람만 알 수 있게 추측하기 어려운 값으로 바꿔 주세요)
- *   - gifts 배열의 순서가 상자 번호예요. 개수는 자유 (3열 그리드라 3의 배수가 예뻐요)
+ *   - gifts 배열의 순서가 문 번호예요. 개수는 자유 (3열이라 3의 배수가 예뻐요)
  *
  * 기프티콘 넣는 법
  *   - image: 기프티콘 캡처 이미지
@@ -13,9 +13,11 @@
  *   - 둘 다 넣어도 되고, 둘 다 비우면 메시지만 나와요
  */
 
+import type { IllustName } from "@/components/illust-names";
+
 export type Gift = {
-  /** 상자를 열면 튀어나오는 아이콘 */
-  emoji: string;
+  /** 문을 열면 안에 들어 있는 일러스트 (src/components/Illust.tsx 의 ILLUST_NAMES 중 하나) */
+  icon: IllustName;
   /** 선물 이름 (예: "아이스 아메리카노") */
   title?: string;
   /** 카드에 적을 메시지. 줄바꿈은 \n */
@@ -35,46 +37,46 @@ export const birthday = {
 
   gifts: [
     {
-      emoji: "☕",
+      icon: "coffee",
       title: "아이스 아메리카노",
-      message: "생일 아침은 커피 한 잔으로 시작하자!\n오늘 하루 제일 행복하길 💛",
+      message: "생일 아침은 커피 한 잔으로 시작하자!\n오늘 하루 제일 행복하길",
       image: "/gifts/coffee.svg",
       link: "https://example.com/gift/coffee",
     },
-    { emoji: "🎈", title: "풍선 하나", message: "첫 번째 상자 열었다!\n남은 상자도 기대해줘 🎈" },
+    { icon: "balloon", title: "풍선 하나", message: "첫 번째 문 열었다!\n남은 문도 기대해줘" },
     {
-      emoji: "🍰",
+      icon: "cake",
       title: "조각 케이크",
-      message: "케이크 없는 생일은 없지 🍰\n촛불 끄고 소원 꼭 빌기!",
+      message: "케이크 없는 생일은 없지\n촛불 끄고 소원 꼭 빌기!",
       image: "/gifts/cake.svg",
     },
-    { emoji: "🌻", title: "해바라기", message: "너는 해바라기처럼 늘 밝게 웃어서 좋아 🌻" },
-    { emoji: "🧸", title: "곰돌이", message: "힘든 날엔 이 곰돌이 꼭 안아주기 🧸" },
+    { icon: "flowers", title: "노란 꽃다발", message: "너는 꽃처럼 늘 밝게 웃어서 좋아" },
+    { icon: "cat-orange", title: "고양이 인형", message: "힘든 날엔 이 고양이 꼭 안아주기" },
     {
-      emoji: "🎁",
+      icon: "gift",
       title: "깜짝 선물",
-      message: "이건 진짜 선물이야!\n버튼 눌러서 받아줘 🎁",
+      message: "이건 진짜 선물이야!\n버튼 눌러서 받아줘",
       link: "https://example.com/gift/surprise",
       linkLabel: "선물 받으러 가기",
     },
-    { emoji: "🍓", title: "딸기", message: "딸기처럼 상큼한 한 해 되자 🍓" },
-    { emoji: "📷", title: "사진 한 장", message: "올해도 같이 사진 많이 찍자 📷" },
-    { emoji: "🎵", title: "생일 노래", message: "생일 축하합니다~ 생일 축하합니다~ 🎵" },
+    { icon: "strawberry", title: "딸기", message: "딸기처럼 상큼한 한 해 되자" },
+    { icon: "cat-wave", title: "안녕 인사", message: "올해도 같이 사진 많이 찍고\n맛있는 거 많이 먹자!" },
+    { icon: "music", title: "생일 노래", message: "생일 축하합니다~ 생일 축하합니다~" },
     {
-      emoji: "🍦",
+      icon: "icecream",
       title: "아이스크림",
-      message: "달달한 거 먹고 기분 UP 🍦",
+      message: "달달한 거 먹고 기분 UP",
       image: "/gifts/icecream.svg",
       link: "https://example.com/gift/icecream",
     },
-    { emoji: "⭐", title: "별 하나", message: "넌 나한테 제일 빛나는 별이야 ⭐" },
-    { emoji: "💌", title: "편지", message: "말로 다 못 한 고마운 마음을\n여기 꾹꾹 담아둘게 💌" },
-    { emoji: "🌈", title: "무지개", message: "비 온 뒤엔 무지개! 늘 응원해 🌈" },
-    { emoji: "🐥", title: "병아리", message: "삐약! 오늘의 주인공은 너야 🐥" },
+    { icon: "star", title: "별 하나", message: "넌 나한테 제일 빛나는 별이야" },
+    { icon: "letter", title: "편지", message: "말로 다 못 한 고마운 마음을\n여기 꾹꾹 담아둘게" },
+    { icon: "clover", title: "네잎클로버", message: "올해는 행운만 가득하길! 늘 응원해" },
+    { icon: "cat-kiss", title: "뽀뽀 한 번", message: "쪽! 오늘의 주인공은 너야" },
     {
-      emoji: "🎂",
+      icon: "cat-cake",
       title: "마지막 선물",
-      message: "마지막 상자까지 열어줘서 고마워!\n세상에서 제일 행복한 생일 보내 🎉",
+      message: "마지막 문까지 열어줘서 고마워!\n세상에서 제일 행복한 생일 보내",
       image: "/gifts/cake.svg",
       link: "https://example.com/gift/final",
       linkLabel: "마지막 선물 받기",

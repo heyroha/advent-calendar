@@ -1,5 +1,6 @@
 import { supabaseServer } from "@/lib/supabase-server";
 import { birthday, type Gift } from "@/gifts.config";
+import { isIllustName, type IllustName } from "@/components/illust-names";
 
 /** Supabase 로 운영할 때의 상자 개수 */
 export const DB_TILE_COUNT = 15;
@@ -7,8 +8,10 @@ export const DB_TILE_COUNT = 15;
 export type Calendar = { id: string; title: string; recipient_name: string | null };
 export type Progress = { id: string; calendar_id: string; opened_tiles: number[] };
 /** 상자 하나를 열었을 때 보여 줄 선물 */
-export type Tile = Required<Pick<Gift, "emoji" | "message">> & {
+export type Tile = {
   idx: number;
+  icon: IllustName;
+  message: string;
   title: string | null;
   image: string | null;
   link: string | null;
@@ -86,7 +89,7 @@ export async function getTile(token: string, calendarId: string, idx: number): P
     if (!g) return null;
     return {
       idx,
-      emoji: g.emoji,
+      icon: g.icon,
       message: g.message,
       title: str(g.title),
       image: str(g.image),
@@ -96,7 +99,7 @@ export async function getTile(token: string, calendarId: string, idx: number): P
   }
 
   const sb = supabaseServer();
-  // emoji · title · gift_url · gift_label 은 선택 컬럼이라 * 로 읽는다 (없어도 동작)
+  // icon · title · gift_url · gift_label 은 선택 컬럼이라 * 로 읽는다 (없어도 동작)
   const { data: tile, error } = await sb
     .from("tiles")
     .select("*")
@@ -113,7 +116,7 @@ export async function getTile(token: string, calendarId: string, idx: number): P
   }
   return {
     idx,
-    emoji: str(tile.emoji) ?? "🎁",
+    icon: isIllustName(tile.icon) ? tile.icon : "gift",
     message: tile.message ?? "",
     title: str(tile.title),
     image,

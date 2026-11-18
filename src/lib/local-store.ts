@@ -43,9 +43,12 @@ export function setLocalValue(key: string, value: string | null) {
 
 export const introKey = (token: string) => `intro_seen_${token}`;
 export const openedKey = (token: string) => `opened_${token}`;
-export const emojiKey = (token: string) => `gift_emoji_${token}`;
+export const giftInfoKey = (token: string) => `gift_info_${token}`;
 
-export function parseEmojis(raw: string | null | undefined): Record<number, string> {
+/** 연 문 안에 보여 줄 일러스트 · 문 뒷면 제목을 기억해 둔다 */
+export type GiftInfo = { icon: string; title: string | null };
+
+export function parseGiftInfo(raw: string | null | undefined): Record<number, GiftInfo> {
   try {
     const v = JSON.parse(raw ?? "{}");
     return v && typeof v === "object" && !Array.isArray(v) ? v : {};
