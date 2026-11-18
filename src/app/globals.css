@@ -1,46 +1,537 @@
 @import "tailwindcss";
 
+/* ───────── 🎂 노란 생일 테마 ───────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --cream: #fffbe8;
+  --butter: #fff3b0;
+  --lemon: #ffe066;
+  --honey: #ffd43b;
+  --mango: #fcc419;
+  --ink: #5c3d1e; /* 따뜻한 갈색 글씨 */
+  --ink-soft: #8a6a45;
+  --pink: #ff8fab;
+  --coral: #ff6b6b;
+  --sky: #74c0fc;
+  --mint: #63e6be;
+  --line: #f2c94c;
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 
 html,
 body {
-  height: 100%;
+  min-height: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-size: 20px;
-  font-weight: 500;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 18px;
   line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+  word-break: keep-all; /* 한글 단어 중간에서 줄바꿈하지 않기 */
 }
 
-@keyframes fadeInOut {
+/* 노란 땡땡이 배경 */
+.party-bg {
+  background-color: var(--butter);
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.75) 3px, transparent 3.5px),
+    radial-gradient(circle, rgba(252, 196, 25, 0.28) 3px, transparent 3.5px);
+  background-size: 34px 34px;
+  background-position:
+    0 0,
+    17px 17px;
+}
+
+/* 손그림 느낌 카드 */
+.gift-card {
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 26px;
+  box-shadow: 0 6px 0 var(--ink);
+  padding: 22px 20px;
+}
+
+/* ───────── 가랜드(삼각 깃발) ───────── */
+.garland {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding-top: 6px;
+}
+.garland::before {
+  content: "";
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: 4px;
+  height: 22px;
+  border-top: 2px solid var(--ink);
+  border-radius: 50%;
+}
+.garland span {
+  width: 0;
+  height: 0;
+  border-left: 13px solid transparent;
+  border-right: 13px solid transparent;
+  border-top: 24px solid var(--c, var(--pink));
+  filter: drop-shadow(0 2px 0 rgba(92, 61, 30, 0.25));
+  transform-origin: top center;
+  animation: flag 2.6s ease-in-out infinite;
+}
+.garland span:nth-child(odd) {
+  animation-delay: -1.3s;
+}
+.garland span:nth-child(n + 4):nth-child(-n + 6) {
+  margin-top: 8px;
+}
+.garland span:nth-child(5) {
+  margin-top: 11px;
+}
+.garland span:nth-child(3),
+.garland span:nth-child(7) {
+  margin-top: 4px;
+}
+@keyframes flag {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+/* ───────── 풍선 ───────── */
+.balloon {
+  position: absolute;
+  width: var(--s, 46px);
+  height: calc(var(--s, 46px) * 1.2);
+  border-radius: 50% 50% 48% 52% / 55% 55% 45% 45%;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.75) 0 12%, transparent 13%), var(--c, var(--pink));
+  border: 2.5px solid var(--ink);
+  pointer-events: none;
+}
+.balloon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 2px;
+  height: calc(var(--s, 46px) * 1.3);
+  background: var(--ink);
+  opacity: 0.6;
+  transform: translateX(-50%);
+}
+.balloon.floaty {
+  animation: floaty 4s ease-in-out infinite;
+}
+.balloon.rise {
+  animation: rise var(--d, 9s) linear infinite;
+  animation-delay: var(--delay, 0s);
+  bottom: -140px;
+}
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(3deg);
+  }
+}
+@keyframes rise {
+  0% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-60vh) rotate(4deg);
+  }
+  100% {
+    transform: translateY(-125vh) rotate(-4deg);
+  }
+}
+
+/* ───────── 선물 상자 ───────── */
+.box-btn {
+  position: relative;
+  aspect-ratio: 1 / 1.05;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 6px 4px;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+.box-btn:focus-visible {
+  outline: 3px dashed var(--coral);
+  outline-offset: 4px;
+  border-radius: 18px;
+}
+.box-btn:active .box-body {
+  transform: scale(0.96);
+}
+.box-body {
+  position: relative;
+  width: 100%;
+  height: 66%;
+  background: var(--box, var(--lemon));
+  border: 3px solid var(--ink);
+  border-radius: 6px 6px 14px 14px;
+  box-shadow: 0 5px 0 var(--ink);
+  transition: transform 0.15s;
+}
+/* 세로 리본 */
+.box-body::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 18%;
+  transform: translateX(-50%);
+  background: var(--ribbon, var(--pink));
+  border-left: 2px solid var(--ink);
+  border-right: 2px solid var(--ink);
+}
+.box-num {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  transform: translate(-50%, -50%);
+  min-width: 34px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2.5px solid var(--ink);
+  font-size: 17px;
+  line-height: 1.3;
+  text-align: center;
+  z-index: 1;
+}
+.box-lid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 62%;
+  height: 22%;
+  margin: 0 1px;
+  background: var(--box, var(--lemon));
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  z-index: 2;
+  transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.box-lid::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 20%;
+  transform: translateX(-50%);
+  background: var(--ribbon, var(--pink));
+  border-left: 2px solid var(--ink);
+  border-right: 2px solid var(--ink);
+}
+/* 리본 매듭 */
+.box-bow {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 44px;
+  height: 22px;
+  transform: translateX(-50%);
+}
+.box-bow::before,
+.box-bow::after {
+  content: "";
+  position: absolute;
+  bottom: -3px;
+  width: 22px;
+  height: 18px;
+  background: var(--ribbon, var(--pink));
+  border: 2.5px solid var(--ink);
+  border-radius: 50% 50% 40% 40%;
+}
+.box-bow::before {
+  left: 0;
+  transform: rotate(-24deg);
+}
+.box-bow::after {
+  right: 0;
+  transform: rotate(24deg);
+}
+
+/* 아직 안 연 상자: 살랑살랑 */
+.box-btn.closed .box-inner {
+  animation: wiggle 3.2s ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+.box-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+@keyframes wiggle {
+  0%,
+  84%,
+  100% {
+    transform: rotate(0);
+  }
+  88% {
+    transform: rotate(-5deg);
+  }
+  92% {
+    transform: rotate(5deg);
+  }
+  96% {
+    transform: rotate(-2deg);
+  }
+}
+
+/* 여는 중: 덜덜 흔들림 */
+.box-btn.shaking .box-inner {
+  animation: shake 0.45s ease-in-out infinite;
+}
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  25% {
+    transform: translateX(-3px) rotate(-6deg);
+  }
+  75% {
+    transform: translateX(3px) rotate(6deg);
+  }
+}
+
+/* 연 상자: 뚜껑이 옆으로 기울고 선물이 빼꼼 */
+.box-btn.opened .box-lid {
+  transform: translate(28%, -55%) rotate(24deg);
+}
+.box-btn.opened .box-body {
+  filter: saturate(0.85);
+}
+.box-peek {
+  position: absolute;
+  left: 50%;
+  bottom: 52%;
+  transform: translateX(-50%);
+  font-size: 34px;
+  line-height: 1;
+  z-index: 1;
+  animation: peek 2.4s ease-in-out infinite;
+}
+@keyframes peek {
+  0%,
+  100% {
+    transform: translate(-50%, 0);
+  }
+  50% {
+    transform: translate(-50%, -5px);
+  }
+}
+
+/* ───────── 진행도 ───────── */
+.progress-track {
+  height: 18px;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: repeating-linear-gradient(-45deg, var(--honey) 0 10px, var(--lemon) 10px 20px);
+  border-right: 2.5px solid var(--ink);
+  transition: width 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+/* ───────── 선물 카드 모달 ───────── */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(92, 61, 30, 0.42);
+  animation: fadeIn 0.2s ease-out;
+}
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+  animation: popIn 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.modal-emoji {
+  font-size: 68px;
+  line-height: 1;
+  animation: bounceIn 0.8s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+  animation-delay: 0.15s;
+}
+.tag {
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: 999px;
+  border: 2.5px solid var(--ink);
+  background: var(--lemon);
+  font-size: 15px;
+}
+/* 기프티콘: 쿠폰 모양 */
+.coupon {
+  position: relative;
+  border: 2.5px dashed var(--ink);
+  border-radius: 18px;
+  background: var(--cream);
+  padding: 12px;
+}
+.coupon::before,
+.coupon::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2.5px solid var(--ink);
+  transform: translateY(-50%);
+}
+.coupon::before {
+  left: -11px;
+  clip-path: inset(0 0 0 50%);
+}
+.coupon::after {
+  right: -11px;
+  clip-path: inset(0 50% 0 0);
+}
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 0 4px 0 var(--ink);
+  font-size: 19px;
+  transition:
+    transform 0.1s,
+    box-shadow 0.1s;
+}
+.btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+.btn-yellow {
+  background: var(--honey);
+}
+.btn-pink {
+  background: var(--pink);
+}
+.btn-white {
+  background: #fff;
+}
+
+/* ───────── 컨페티 ───────── */
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  overflow: hidden;
+}
+.confetti i {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--c);
+  animation: burst 1.3s cubic-bezier(0.15, 0.7, 0.4, 1) forwards;
+}
+.confetti i:nth-child(3n) {
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+}
+@keyframes burst {
+  0% {
+    transform: translate(-50%, -50%) rotate(0) scale(0.6);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)) scale(1);
+    opacity: 0;
+  }
+}
+
+/* ───────── 공통 애니메이션 ───────── */
+.bob {
+  animation: floaty 2.6s ease-in-out infinite;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes popIn {
+  0% {
+    transform: scale(0.6) translateY(30px);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+@keyframes bounceIn {
+  0% {
+    transform: scale(0) rotate(-20deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+.intro-line {
+  animation: introLine 2.4s ease-in-out both;
+}
+@keyframes introLine {
   0% {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(14px) scale(0.96);
   }
-  35% {
+  22%,
+  78% {
     opacity: 1;
-    transform: translateY(0px);
-  }
-  65% {
-    opacity: 1;
-    transform: translateY(0px);
+    transform: translateY(0) scale(1);
   }
   100% {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(-8px);
+  }
+}
+.intro-line.last {
+  animation: popIn 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

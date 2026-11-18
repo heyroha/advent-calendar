@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { TILE_COUNT, getCalendar, getProgress } from "@/lib/calendar-data";
+import { getCalendar, getProgress, tileCount } from "@/lib/calendar-data";
 
 export async function GET(req: NextRequest) {
   const token = req.nextUrl.searchParams.get("token");
@@ -12,6 +12,6 @@ export async function GET(req: NextRequest) {
   if (!cal) return NextResponse.json({ error: "calendar not found" }, { status: 404 });
 
   const openedSet = new Set(prog.opened_tiles);
-  const tiles = Array.from({ length: TILE_COUNT }, (_, i) => ({ idx: i + 1, opened: openedSet.has(i + 1) }));
+  const tiles = Array.from({ length: tileCount(token) }, (_, i) => ({ idx: i + 1, opened: openedSet.has(i + 1) }));
   return NextResponse.json({ calendar: cal, tiles });
 }

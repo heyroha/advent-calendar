@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { introKey, setLocalValue, useLocalValue } from "@/lib/local-store";
+import Balloons from "./Balloons";
 
-
+/** 처음 들어왔을 때 한 번만 보여 주는 생일 인트로 */
 export default function IntroGate({
   token,
   recipientName,
@@ -12,123 +14,70 @@ export default function IntroGate({
   recipientName: string | null;
   children: React.ReactNode;
 }) {
-  // 받는 사람 이름은 DB(calendars.recipient_name)에서 가져온다
-  const lines = useMemo(
-    () => [
-      "오늘은",
-      "바로..",
-      recipientName ? `우리 ${recipientName}의 생일이야!` : "너의 생일이야!",
-      "소소하지만 선물 꾸러미들을 준비해봤어><",
-      "그럼 이제 선물들을 열어보러 가보실까요~?",
-    ],
-    [recipientName]
-  );
+  const seen = useLocalValue(introKey(token));
 
-  const storageKey = `intro_seen_${token}`;
+  // 서버 렌더링 중에는 아직 본 적 있는지 모르므로 배경만 그린다
+  if (seen === undefined) return <main className="party-bg min-h-dvh" />;
+  if (seen === "1") return <>{children}</>;
+  return <IntroScreen recipientName={recipientName} onDone={() => setLocalValue(introKey(token), "1")} />;
+}
 
-  // ✅ 초기 상태는 여기서만 계산 (ESLint OK)
-  const [showIntro, setShowIntro] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem(storageKey) !== "1";
-    } catch {
-      return true;
-    }
-  });
-
+function IntroScreen({ recipientName, onDone }: { recipientName: string | null; onDone: () => void }) {
+  const lines = [
+    "오늘은",
+    "바로...",
+    recipientName ? `우리 ${recipientName}의 생일이야! 🎂` : "너의 생일이야! 🎂",
+    "작은 선물 상자들을 준비했어",
+  ];
   const [step, setStep] = useState(0);
+  const isLast = step >= lines.length;
 
-  const timerRef = useRef<number | null>(null);
-  const textRef = useRef<HTMLDivElement>(null); 
-
-  // 🔁 모든 문장에서 애니메이션 시작 (첫 문장 포함)
   useEffect(() => {
-    if (!showIntro) return;
+    if (isLast) return;
+    const t = window.setTimeout(() => setStep((s) => s + 1), 2400);
+    return () => window.clearTimeout(t);
+  }, [step, isLast]);
 
-    // 👉 항상 애니메이션을 "effect에서만" 시작
-    if (textRef.current) {
-      textRef.current.classList.remove("fade");
-      void textRef.current.offsetWidth; // reflow
-      textRef.current.classList.add("fade");
-    }
-
-    if (timerRef.current) clearTimeout(timerRef.current);
-
-    const duration = step === lines.length - 1 ? 3200 : 2600;
-
-    timerRef.current = window.setTimeout(() => {
-      if (step >= lines.length - 1) {
-        try {
-          localStorage.setItem(storageKey, "1");
-        } catch {}
-        setShowIntro(false);
-      } else {
-        setStep((s) => s + 1);
-      }
-    }, duration);
-
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, [showIntro, step, lines.length, storageKey]);
-
-  if (!showIntro) return <>{children}</>;
-
-  
   return (
-    <main className="min-h-screen flex items-center justify-center relative overflow-hidden bg-gradient-to-b from-pink-50 via-white to-blue-50 px-6">
-      {/* 종이 질감 */}
-      <div className="absolute inset-0 paper-texture pointer-events-none" />
-      <div className="absolute inset-0 vignette pointer-events-none" />
+    <main className="party-bg min-h-dvh relative overflow-hidden flex flex-col items-center justify-center px-6">
+      <Balloons rising />
 
-      {/* ❗ 처음에는 fade 클래스 없음 */}
-      <div
-        ref={textRef}
-        className="relative z-10 text-center text-3xl sm:text-4xl font-bold leading-snug tracking-tight text-black/90"
+      <button
+        type="button"
+        onClick={onDone}
+        className="absolute top-4 right-4 z-20 px-3 py-1 rounded-full border-2 border-[var(--ink)] bg-white/80 text-base"
       >
-        {lines[step]}
+        건너뛰기 ›
+      </button>
+
+      <div className="relative z-10 text-center min-h-[200px] flex flex-col items-center justify-center">
+        {isLast ? (
+          <div className="intro-line last flex flex-col items-center gap-6">
+            <div className="text-7xl bob">🎁</div>
+            <p className="text-4xl leading-snug">
+              하나씩 열어볼까?
+            </p>
+            <button type="button" onClick={onDone} className="btn btn-yellow w-60 text-2xl">
+              선물 열러 가기 💛
+            </button>
+          </div>
+        ) : (
+          <p key={step} className="intro-line text-4xl sm:text-5xl leading-snug">
+            {lines[step]}
+          </p>
+        )}
       </div>
 
-      <style jsx global>{`
-        .fade {
-          animation: fadeInOut 1.6s ease-in-out;
-        }
-
-        @keyframes fadeInOut {
-          0% {
-            opacity: 0;
-            transform: translateY(12px);
-          }
-          35% {
-            opacity: 1;
-            transform: translateY(0);
-          }
-          65% {
-            opacity: 1;
-            transform: translateY(0);
-          }
-          100% {
-            opacity: 0;
-            transform: translateY(-6px);
-          }
-        }
-
-        .paper-texture {
-          opacity: 200.0;
-          background-image:
-            radial-gradient(circle at 20% 30%, rgba(0, 0, 0, 0.06) 0.5px, transparent 0.6px),
-            repeating-linear-gradient(
-              90deg,
-              rgba(0, 0, 0, 0.02),
-              rgba(0, 0, 0, 0.02) 1px,
-              transparent 1px,
-              transparent 6px
-            );
-        }
-
-        .vignette {
-          background: radial-gradient(circle at center, transparent 0%, transparent 55%, rgba(0, 0, 0, 0.06) 100%);
-        }
-      `}</style>
+      {/* 진행 점 */}
+      <div className="absolute bottom-10 z-10 flex gap-2">
+        {Array.from({ length: lines.length + 1 }, (_, i) => (
+          <span
+            key={i}
+            className="w-2.5 h-2.5 rounded-full border-2 border-[var(--ink)]"
+            style={{ background: i <= step ? "var(--honey)" : "#fff" }}
+          />
+        ))}
+      </div>
     </main>
   );
 }

@@ -7,7 +7,7 @@ export async function POST(req: NextRequest) {
   const idx = body?.idx as unknown;
 
   if (!token || idx === undefined) return NextResponse.json({ error: "token & idx required" }, { status: 400 });
-  if (!isValidIdx(idx)) return NextResponse.json({ error: "idx out of range" }, { status: 400 });
+  if (!isValidIdx(token, idx)) return NextResponse.json({ error: "idx out of range" }, { status: 400 });
 
   const prog = await getProgress(token);
   if (!prog) return NextResponse.json({ error: "invalid token" }, { status: 404 });
